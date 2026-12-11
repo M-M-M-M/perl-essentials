@@ -13,6 +13,13 @@ my $checker = File::Spec->catfile( $root, 'scripts', 'check-runtime-tools.sh' ) 
 ok -x $checker, 'runtime tool checker is executable' ;
 
 my $dockerfile = _read_text('Dockerfile') ;
+my ($system)   = split /^FROM final/m, $dockerfile, 2 ;
+like $system,
+  qr/apt-get update\s+\\\s+&& apt-get purge -y mercurial mercurial-common\s+\\\s+&& apt-get upgrade -y\s+\\\s+&& apt-get install/,
+  'system stage removes Mercurial and upgrades packages before installation' ;
+like $dockerfile,
+  qr/&& NO_NETWORK_TESTING=1 cpanm --save-dists.*?--installdeps --cpanfile cpanfile \./s,
+  'curated CPAN installation disables optional Internet tests' ;
 like $dockerfile, qr/apt-get install.*\bparallel\b/s,
   'Docker build installs GNU parallel' ;
 like $dockerfile, qr/HYPERFINE_VERSION=1\.20\.0/,

@@ -17,10 +17,17 @@ builds:
    local load test.
 
 See [DOCUMENTATION.md](DOCUMENTATION.md) for maintenance, exception, and
-debugging procedures. See [SECURITY.md](SECURITY.md) for Docker Scout CVE audit
-results and risk decisions.
+debugging procedures. See [SECURITY.md](SECURITY.md) for vulnerability audits
+and documented risk decisions.
+
+Mercurial (`hg`) is removed from the inherited base in every image variant.
+Git remains available.
 
 ## Build
+
+Builds upgrade inherited Debian packages before installing dependencies. For
+fresh security updates, rebuild with `docker build --pull --no-cache`. See
+[maintenance notes](DOCUMENTATION.md) for repository and cache limitations.
 
 The default is Perl 5.44.0:
 
@@ -103,8 +110,8 @@ The optional development target is validated separately:
 
 | Target      | Perl base | Codex CLI                                                      | RTK                                                          | Publication                              |
 | ----------- | --------- | -------------------------------------------------------------- | ------------------------------------------------------------ | ---------------------------------------- |
-| `codex`     | 5.44.0    | Latest at no-cache build; 0.172.0 observed 2026-11-24 08:33:21 | Latest at no-cache build; 1.2.1 observed 2026-11-24 08:33:21 | `codex`, release, and timestamp tags     |
-| `codex-dev` | 5.45.5    | Latest at no-cache build; 0.172.0 observed 2026-11-24 08:33:21 | Latest at no-cache build; 1.2.1 observed 2026-11-24 08:33:21 | `codex-dev`, release, and timestamp tags |
+| `codex`     | 5.44.0    | Latest at no-cache build; 0.177.1 observed 2026-12-11 12:07:41 | Latest at no-cache build; 1.3.0 observed 2026-12-11 12:07:41 | `codex`, release, and timestamp tags     |
+| `codex-dev` | 5.45.5    | Latest at no-cache build; 0.177.1 observed 2026-12-11 12:07:41 | Latest at no-cache build; 1.3.0 observed 2026-12-11 12:07:41 | `codex-dev`, release, and timestamp tags |
 
 <!-- CODEX_TARGET_END -->
 
@@ -382,7 +389,7 @@ query, GitHub installs the TLS modules required by Ubuntu's system Perl.
 
 <!-- MODULE_VERSIONS_START -->
 
-Versions captured on 2026-11-24 08:33:21 (UTC).
+Versions captured on 2026-12-11 12:07:41 (UTC).
 
 This inventory was captured from the default image at the
 timestamp above. Module versions may differ between publication runs. For an
@@ -397,7 +404,7 @@ exact image, see `/opt/perl-essentials/module-versions.txt`.
 | `Cwd`                          | `3.95`     |
 | `DBD::SQLite`                  | `1.78`     |
 | `DBI`                          | `1.656`    |
-| `Data::Dumper`                 | `2.192`    |
+| `Data::Dumper`                 | `2.193`    |
 | `Data::Peek`                   | `0.54`     |
 | `Date::Calc`                   | `6.4`      |
 | `DateTime`                     | `1.68`     |
@@ -409,7 +416,7 @@ exact image, see `/opt/perl-essentials/module-versions.txt`.
 | `Excel::Writer::XLSX`          | `1.16`     |
 | `Excel::Writer::XLSX::Utility` | `1.16`     |
 | `File::Copy`                   | `2.43`     |
-| `File::Path`                   | `2.18`     |
+| `File::Path`                   | `2.20`     |
 | `File::Spec`                   | `3.95`     |
 | `File::Temp`                   | `0.2312`   |
 | `File::Which`                  | `1.27`     |
@@ -419,25 +426,25 @@ exact image, see `/opt/perl-essentials/module-versions.txt`.
 | `I18N::Langinfo`               | `0.24`     |
 | `IO::Pty`                      | `1.31`     |
 | `Imager`                       | `1.041`    |
-| `JSON`                         | `4.11`     |
+| `JSON`                         | `4.12`     |
 | `JSON::Lines`                  | `1.12`     |
 | `JSON::MaybeXS`                | `1.004008` |
-| `JSON::PP`                     | `4.18`     |
+| `JSON::PP`                     | `4.19`     |
 | `JSON::SIMD`                   | `1.08`     |
 | `JSON::XS`                     | `4.06`     |
 | `LWP::UserAgent`               | `6.83`     |
 | `List::MoreUtils`              | `0.430`    |
-| `List::Util`                   | `1.70`     |
+| `List::Util`                   | `1.71`     |
 | `MIME::Base64`                 | `3.16_01`  |
 | `MIME::Lite`                   | `3.038`    |
-| `MIME::Parser`                 | `5.523`    |
+| `MIME::Parser`                 | `5.524`    |
 | `Math::Units`                  | `1.3`      |
-| `Mojolicious::Lite`            | `9.54`     |
+| `Mojolicious::Lite`            | `9.55`     |
 | `Net::LDAP`                    | `0.68`     |
 | `Net::SFTP::Foreign`           | `1.93`     |
 | `Perl::Critic`                 | `1.156`    |
 | `Perl::Tidy`                   | `20260826` |
-| `Scalar::Util`                 | `1.70`     |
+| `Scalar::Util`                 | `1.71`     |
 | `Schedule::RateLimiter`        | `0.01`     |
 | `Sort::Key`                    | `1.33`     |
 | `Spreadsheet::XLSX`            | `0.21`     |
@@ -458,6 +465,7 @@ exact image, see `/opt/perl-essentials/module-versions.txt`.
 | `utf8`                         | `1.29`     |
 | `utf8::all`                    | `0.026`    |
 | `DateTime::Locale`             | `1.47`     |
+| `Test::Differences`            | `0.73`     |
 | `DBD::Pg`                      | `3.21.2`   |
 | `REST::Client`                 | `281`      |
 | `XML::XML2JSON`                | `0.06`     |

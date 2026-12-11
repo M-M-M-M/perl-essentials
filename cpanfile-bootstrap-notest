@@ -11,3 +11,5 @@
 # requires 'Example::Dependency'; # ISSUE-URL; Perl 5.x/linux/arm64; review YYYY-MM-DD
 
 requires 'DateTime::Locale'; # DateTime-Locale-1.45 tests fail under Bitbucket QEMU; https://metacpan.org/dist/DateTime-Locale; Perl 5.26.3/linux/arm64; review 2026-09-16
+
+requires 'Test::Differences' if $] >= 5.036 && $] < 5.038; # t/bools.t assumes old Data::Dumper boolean output; https://github.com/DrHyde/perl-modules-Test-Differences/issues; Perl 5.36.3/Data::Dumper 2.193/Test::Differences 0.73 linux/amd64+arm64; review 2027-01-11

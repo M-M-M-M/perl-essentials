@@ -6,6 +6,36 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.11.5] - 2026-12-11
+
+### Security
+
+- Document the four critical Trivy package findings on Perl 5.44.0 for both
+  architectures, temporary XML/SSH risk acceptance, and the separate runtime
+  qualification of kernel headers, with review due 2027-01-11.
+
+### Fixed
+
+- Add a temporary Perl 5.36 bootstrap exception for Test::Differences 0.73,
+  whose boolean tests assume older Data::Dumper output, so Devel::NYTProf can
+  still be installed with its tests enabled.
+- Disable optional Internet tests during curated CPAN installation to avoid
+  external server failures in Net::HTTP while retaining offline tests.
+
+### Changed
+
+- Remove inherited Mercurial packages from all image variants; `hg` is no longer
+  available. Git remains installed.
+- Upgrade inherited Debian packages in the common system stage before installing
+  dependencies and compiling CPAN modules.
+
+## [0.11.4] - 2026-11-26
+
+### Changed
+
+- Record the decision to defer Sigstore / Cosign image signing because the
+  expected benefits do not justify the additional maintenance at this time.
+
 ## [0.11.3] - 2026-11-24
 
 ### Changed
@@ -416,7 +446,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Shell configuration for interactive container use.
 - MIT licensing and third-party notices.
 
-[Unreleased]: https://github.com/M-M-M-M/perl-essentials/compare/v0.11.3...HEAD
+[Unreleased]: https://github.com/M-M-M-M/perl-essentials/compare/v0.11.5...HEAD
+[0.11.5]: https://github.com/M-M-M-M/perl-essentials/compare/v0.11.4...v0.11.5
+[0.11.4]: https://github.com/M-M-M-M/perl-essentials/compare/v0.11.3...v0.11.4
 [0.11.3]: https://github.com/M-M-M-M/perl-essentials/compare/v0.11.2...v0.11.3
 [0.11.2]: https://github.com/M-M-M-M/perl-essentials/compare/v0.11.1...v0.11.2
 [0.11.1]: https://github.com/M-M-M-M/perl-essentials/compare/v0.11.0...v0.11.1

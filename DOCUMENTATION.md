@@ -418,6 +418,15 @@ exception.
 Do not duplicate a module across manifests. Do not add a permanent exception
 without a review date.
 
+The bootstrap exception for Test::Differences applies only to Perl 5.36.
+Version 0.73 fails three assertions in `t/bools.t` after upgrading Data::Dumper
+from 2.184 to 2.193: the test assumes that `1` and `!!1` dump identically on
+Perl 5.36, whereas the newer Dumper distinguishes them. The failure reproduces
+on the updated ARM64 debug base and was observed on both CI architectures.
+Devel::NYTProf still runs its upstream tests, and the manifest smoke check
+still loads Test::Differences. Review this exception by 2027-01-11; report the
+reproducer upstream rather than patching the CPAN distribution locally.
+
 ## Remove an exception
 
 At or before the review date:
@@ -426,6 +435,11 @@ At or before the review date:
 2. If the tests pass, move the entry back to `cpanfile`.
 3. Rebuild the complete matrix.
 4. Remove obsolete workaround comments and close the corresponding TODO.
+
+Curated CPAN installation sets `NO_NETWORK_TESTING=1` to skip optional live
+Internet tests in distributions that honor it. Other upstream tests still run.
+This avoids the Net::HTTP 6.24 `t/live.t` failure when example.com closes the
+connection; it does not disable downloads or force failed tests to pass.
 
 ## Debug an image build
 
@@ -671,6 +685,19 @@ updates repositories, but pins only `bullseye-security` to the
 `20260901T000000Z` Debian snapshot and disables the timestamp validity check
 for that image. This preserves the current Bullseye security package versions
 used by CI while making the legacy build reproducible.
+
+Mercurial and mercurial-common are purged from the common system stage before
+upgrading packages. No Mercurial repositories are used by this project, and
+`hg` is no longer available in any image variant. No automatic dependency
+removal (`autoremove`) is performed.
+
+All inherited Debian packages are upgraded with `apt-get upgrade -y` in the
+common system stage before package installation and CPAN compilation. Updates
+are limited to the configured repositories; archived repositories and the
+Bullseye security snapshot cannot provide newer fixes beyond their contents.
+This does not update the compiled Perl or CPAN distributions. For a fresh
+security rebuild, use `docker build --pull --no-cache` to refresh both the base
+image and the APT layer. Ordinary cached builds may reuse an older APT layer.
 
 All image builds configure APT with five fetch retries and 120-second HTTP and
 HTTPS timeouts. This absorbs transient mirror timeouts without hiding persistent

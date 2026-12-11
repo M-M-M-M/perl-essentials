@@ -36,6 +36,8 @@ RUN printf '%s\n' \
         > /etc/apt/apt.conf.d/99archive; \
     fi \
  && apt-get update \
+ && apt-get purge -y mercurial mercurial-common \
+ && apt-get upgrade -y \
  && apt-get install -y --no-install-recommends \
       ca-certificates \
       coreutils \
@@ -129,7 +131,7 @@ RUN if scripts/list-cpanfile-modules.pl cpanfile-bootstrap-notest | grep -q .; t
         --configure-timeout "${CPAN_CONFIGURE_TIMEOUT}" \
         -in --installdeps --cpanfile cpanfile-bootstrap-notest .; \
     fi \
- && cpanm --save-dists /tmp/cpan-dists \
+ && NO_NETWORK_TESTING=1 cpanm --save-dists /tmp/cpan-dists \
       --configure-timeout "${CPAN_CONFIGURE_TIMEOUT}" \
       --test-timeout "${CPAN_TEST_TIMEOUT}" \
       --installdeps --cpanfile cpanfile . \

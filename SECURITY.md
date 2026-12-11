@@ -1,5 +1,108 @@
 # Security
 
+## Trivy critical findings: decision of 2026-12-11
+
+This decision covers only the validated local Perl 5.44.0 final images on
+Debian 13.8, for `linux/arm64` and `linux/amd64`. It does not automatically
+cover other Perl versions, Codex variants, downstream applications, or host
+kernels. Four package findings represent three CVEs, identical on both platforms.
+
+Trivy 0.77.0 scanned OS packages on 2026-12-11 using the vulnerability database
+updated at 2026-12-10 13:11:34 UTC. All four raw findings remain CRITICAL and
+`affected`, with no `FixedVersion`. Qualification below does not change those
+raw results or suppress them. CPAN was not covered by these scans.
+
+<!-- markdownlint-disable MD013 -->
+
+| Package          | Installed Debian version               | CVE             | Local qualification                                     |
+| ---------------- | -------------------------------------- | --------------- | ------------------------------------------------------- |
+| `libxml2`        | `2.12.7+dfsg+really2.9.14-2.1+deb13u3` | CVE-2026-6653   | Accepted risk, temporary                                |
+| `libxml2-dev`    | `2.12.7+dfsg+really2.9.14-2.1+deb13u3` | CVE-2026-6653   | Accepted risk, temporary; same source vulnerability     |
+| `linux-libc-dev` | `6.12.121-1`                           | CVE-2026-143060 | Not affected at image runtime; host assessment separate |
+| `openssh-client` | `1:10.0p1-7+deb13u4`                   | CVE-2026-60002  | Accepted risk, temporary                                |
+
+<!-- markdownlint-enable MD013 -->
+
+### XML parsing: CVE-2026-6653
+
+A use-after-free in `xmlParseInternalSubset`, involving entity handling in
+crafted XML, can cause denial of service. Trivy uses NVD severity CRITICAL
+(CVSS 3.1: 9.8). Debian marks the installed Trixie version vulnerable but
+classifies this as a minor issue with `no-dsa`. Fixes exist upstream and in
+Debian unstable; none is identified for the installed Trixie package.
+See the [Debian assessment](https://security-tracker.debian.org/tracker/CVE-2026-6653).
+
+Keep both packages: XML parsing is required by the curated stack, including
+XML::LibXML and XPath support; development files support native module builds.
+Runtime inspection confirms XML::LibXML 2.0213 loads libxml2 2.9.14 (20914).
+The Debian version containing `really2.9.14` must not be interpreted as a fixed
+2.12 library. `libxml2-dev` also contains `libxml2.a`, so it is not merely
+headers: downstream static linking can carry the same vulnerable code.
+
+Accept the residual risk temporarily for the development image. Reachability
+from downstream XML input has not been exhaustively audited. Consumers parsing
+untrusted XML should disable external entity and network resolution where
+compatible, bound input and execution resources, and isolate the parser.
+These are consumer requirements to assess, not safeguards enforced globally by
+this image; they are not proof that every trigger is blocked.
+
+### Kernel headers: CVE-2026-143060
+
+The vulnerability is in the running Linux kernel's `ksmbd` SMB server: incorrect
+DACL evaluation can grant unauthorized file reads or writes. Trivy reports
+CRITICAL with a Red Hat CVSS 3.1 score of 9.1. Debian tracks the Linux source
+package as vulnerable for Trixie and fixed in unstable.
+See the [Debian assessment](https://security-tracker.debian.org/tracker/CVE-2026-143060).
+
+Keep `linux-libc-dev` for native compilation. Package-file inspection on both
+architectures found headers and no kernel image or executable kernel modules.
+Installing these headers does not install or activate `ksmbd`. Qualify this
+specific image-runtime finding as not affected because the vulnerable kernel
+implementation is absent from that package. This is not a blanket CVE false
+positive: containers share the host/VM kernel, whose version, patches and
+`ksmbd` exposure must be assessed separately by the operator. Rebuilding the
+image does not patch that kernel. Compilation of a separate kernel or privileged
+kernel-management workflows require a new assessment.
+
+### SSH client: CVE-2026-60002
+
+A use-after-free can occur on the SSH client when a server changes its host key
+during key re-exchange. Trivy uses NVD severity CRITICAL (CVSS 3.1: 9.4).
+Debian marks the installed Trixie package vulnerable, classifies it as a minor
+issue with `no-dsa`, and records a fix in unstable starting at OpenSSH 10.4p1.
+See the [Debian assessment](https://security-tracker.debian.org/tracker/CVE-2026-60002).
+
+Keep the client for Git over SSH, interactive SSH and Net::SFTP::Foreign.
+This is a client-side issue: not running an SSH server in the container does
+not eliminate it. Accept the residual risk temporarily for connections to
+controlled destinations. Consumers should verify host keys, restrict SSH/SFTP
+endpoints and avoid forwarding agents or exposing unnecessary credentials.
+Host-key verification alone is not demonstrated to block this rekeying flaw.
+Connections to untrusted or compromised servers require separate risk approval.
+These operational restrictions are not enforced by the image.
+
+### Ownership, expiry and evidence
+
+Decision owner: repository maintainer. Accepted on 2026-12-11 following the
+maintainer's decision to preserve the required XML, build and SSH capabilities.
+Review all four entries by **2027-01-11**, or earlier when Debian publishes a
+corrective package, new exploitability evidence appears, or usage/exposure
+changes. Expiry requires a new documented decision; there is no automatic renewal.
+
+Prefer Debian-maintained corrections and rebuild, retest and rescan before
+closing an entry. Keep raw alerts visible; no `.trivyignore`, scanner suppression,
+or VEX asserting non-applicability for XML or SSH is added. No automatic
+monitoring job is configured by this decision. The other HIGH and lower-severity
+findings are outside this acceptance.
+
+Local evidence (retained outside the public snapshot):
+
+- `local/security-apt/final-544-{arm64,amd64}.json`: complete raw reports.
+- `local/security-apt/final-544-summary.json`: exact image IDs and counts.
+- `local/security-apt/final-trivy-version.txt`: scanner/database versions.
+- `local/security-apt/package-files-{arm64,amd64}.txt`: package-file checks.
+- `local/validate-images/apt-no-mercurial/`: build/validation reports.
+
 ## Docker Scout audit
 
 Last local audit: 2026-07-24.
