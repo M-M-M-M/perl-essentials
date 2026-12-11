@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.11.6] - 2026-12-11
+
+### Changed
+
+- Remove the Mercurial removal notice from the README introduction.
+- Track the January security and CPAN exception reviews, and planned CycloneDX
+  SBOM generation, in the private TODO.
+
 ## [0.11.5] - 2026-12-11
 
 ### Security
@@ -446,7 +454,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Shell configuration for interactive container use.
 - MIT licensing and third-party notices.
 
-[Unreleased]: https://github.com/M-M-M-M/perl-essentials/compare/v0.11.5...HEAD
+[Unreleased]: https://github.com/M-M-M-M/perl-essentials/compare/v0.11.6...HEAD
+[0.11.6]: https://github.com/M-M-M-M/perl-essentials/compare/v0.11.5...v0.11.6
 [0.11.5]: https://github.com/M-M-M-M/perl-essentials/compare/v0.11.4...v0.11.5
 [0.11.4]: https://github.com/M-M-M-M/perl-essentials/compare/v0.11.3...v0.11.4
 [0.11.3]: https://github.com/M-M-M-M/perl-essentials/compare/v0.11.2...v0.11.3

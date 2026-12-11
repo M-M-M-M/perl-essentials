@@ -20,9 +20,6 @@ See [DOCUMENTATION.md](DOCUMENTATION.md) for maintenance, exception, and
 debugging procedures. See [SECURITY.md](SECURITY.md) for vulnerability audits
 and documented risk decisions.
 
-Mercurial (`hg`) is removed from the inherited base in every image variant.
-Git remains available.
-
 ## Build
 
 Builds upgrade inherited Debian packages before installing dependencies. For
