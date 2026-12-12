@@ -646,6 +646,10 @@ image.
 
 ## Prepare a release
 
+Documentation-only releases use only a `### Documentation` section in the
+changelog. They retain the existing inventory capture dates; adding another
+change category makes the documentation check require a refreshed inventory.
+
 Releases follow semantic versioning:
 
 - Increase the patch version for backward-compatible fixes, for example

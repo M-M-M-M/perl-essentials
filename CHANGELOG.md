@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.11.7] - 2026-12-12
+
+### Documentation
+
+- Remove the Mercurial removal notice from the Docker Hub overview introduction
+  to match the README.
+- Allow explicitly documentation-only releases to retain existing inventory
+  capture dates in the documentation checks.
+
 ## [0.11.6] - 2026-12-11
 
 ### Changed
@@ -454,7 +463,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Shell configuration for interactive container use.
 - MIT licensing and third-party notices.
 
-[Unreleased]: https://github.com/M-M-M-M/perl-essentials/compare/v0.11.6...HEAD
+[Unreleased]: https://github.com/M-M-M-M/perl-essentials/compare/v0.11.7...HEAD
+[0.11.7]: https://github.com/M-M-M-M/perl-essentials/compare/v0.11.6...v0.11.7
 [0.11.6]: https://github.com/M-M-M-M/perl-essentials/compare/v0.11.5...v0.11.6
 [0.11.5]: https://github.com/M-M-M-M/perl-essentials/compare/v0.11.4...v0.11.5
 [0.11.4]: https://github.com/M-M-M-M/perl-essentials/compare/v0.11.3...v0.11.4

@@ -1,8 +1,5 @@
 # perl-essentials
 
-Mercurial (`hg`) is removed from the inherited base in every image variant.
-Git remains available.
-
 `perl-essentials` extends the official Perl images with a curated,
 production-oriented CPAN stack commonly required for automation, data
 processing, reporting, database access, testing, profiling, and web

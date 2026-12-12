@@ -52,6 +52,20 @@ unlike $dockerhub, qr/based on the latest development Perl target/,
 unlike $dockerhub, qr/based on the Perl 5\.43 development target/,
   'Docker Hub does not identify only the Codex Perl development series' ;
 
+my $release_fixture = <<'MARKDOWN';
+## [0.8.2] - 2031-07-19
+### Documentation
+- Update overview
+## [0.8.1] - 2031-07-13
+### Fixed
+- Update packages
+MARKDOWN
+is _latest_release_date($release_fixture), '2031-07-13',
+  'documentation-only releases preserve the previous inventory baseline' ;
+( my $mixed_release = $release_fixture ) =~ s/### Documentation/### Documentation\n### Fixed/ ;
+is _latest_release_date($mixed_release), '2031-07-19',
+  'mixed releases still require a fresh inventory' ;
+
 my $latest_perl_version  = _latest_perl_version() ;
 my $latest_release_date  = _latest_release_date($changelog) ;
 my $documented_codex_row = qr/\| `codex`\s+\| \Q$latest_perl_version\E\s+\|/ ;
@@ -106,8 +120,13 @@ sub _latest_perl_version {
 
 sub _latest_release_date {
   my ($content) = @_ ;
-  my ($date)    = $content =~ /^## \[\d+\.\d+\.\d+\] - (\d{4}-\d{2}-\d{2})/m ;
-  return $date ;
+  while ( $content =~ /^## \[\d+\.\d+\.\d+\] - (\d{4}-\d{2}-\d{2})[^\n]*\n(.*?)(?=^## |\z)/msg ) {
+    my ( $date, $notes ) = ( $1, $2 ) ;
+    my @sections = $notes =~ /^### (.+)$/mg ;
+    next if @sections && !grep { $_ ne 'Documentation' } @sections ;
+    return $date ;
+  }
+  die "Cannot find an inventory-affecting release in changelog\n" ;
 }
 
 sub _module_capture_date {
