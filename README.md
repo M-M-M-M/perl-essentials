@@ -516,3 +516,6 @@ For a local development Codex build, run
 Full local matrix validation tests both variants on both architectures.
 
 Local vulnerability scans and CI coverage are described in [SECURITY.md](SECURITY.md#local-and-ci-vulnerability-checks).
+
+GitHub CI and release jobs also retain [CycloneDX SBOMs](SECURITY.md#cyclonedx-sbom)
+for each image variant and architecture.

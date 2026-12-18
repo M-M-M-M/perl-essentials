@@ -51,6 +51,8 @@ jobs:
           sudo install trivy /usr/local/bin/trivy
       - name: Scan validated image
         run: scripts/security-scan.sh perl-essentials:security-candidate local/security-reports
+      - name: Generate CycloneDX SBOM
+        run: scripts/security-sbom.sh perl-essentials:security-candidate local/security-reports
       - name: Retain raw security evidence
         if: always()
         uses: actions/upload-artifact@v7
@@ -97,6 +99,8 @@ jobs:
           sudo install trivy /usr/local/bin/trivy
       - name: Scan validated image
         run: scripts/security-scan.sh perl-essentials:security-candidate local/security-reports
+      - name: Generate CycloneDX SBOM
+        run: scripts/security-sbom.sh perl-essentials:security-candidate local/security-reports
       - name: Retain raw security evidence
         if: always()
         uses: actions/upload-artifact@v7

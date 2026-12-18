@@ -277,3 +277,29 @@ Each exception should include the CVE, package, affected image or tag family,
 reason, review date, and whether the status is accepted risk or not affected.
 Prefer narrow Docker Scout exceptions or VEX statements over organization-wide
 suppression.
+
+## CycloneDX SBOM
+
+Run `scripts/security-sbom.sh IMAGE local/security-reports` for a local image.
+The script resolves the local image ID, generates `sbom.json` with Trivy and
+rejects malformed or empty inventories. `sbom-image.txt` records the immutable
+image reference; `sbom-scanner.txt` records the generator version.
+
+GitHub validation includes an SBOM for each tested variant and architecture
+in its seven-day security artifact. The release workflow generates an SBOM
+from each pushed architecture digest before manifest promotion, and retains
+it as `sbom-VARIANT-ARCHITECTURE` for seven days. Download release evidence
+before expiry for long-term retention. The companion image reference binds
+the inventory to the published digest; it is not a signed attestation or an
+OCI attachment. Cosign remains deferred.
+
+CycloneDX generation is inventory-only, separate from vulnerability scanning.
+Coverage depends on Trivy package detection. The license audit and installed
+module inventory remain complementary evidence: do not infer complete CPAN,
+Codex CLI or RTK coverage from the presence of a valid SBOM. Review actual
+component names and PURLs when evaluating coverage.
+
+Local validation on 2026-12-18 generated SBOMs from the validated ARM64 Perl
+5.44 and Codex stable/development images. Trivy 0.77.0 detected Debian
+components only: CPAN distributions and Codex/RTK were not inventoried as
+separate components. Evidence is retained in `local/sbom-validation/`.

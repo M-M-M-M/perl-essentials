@@ -165,6 +165,33 @@ jobs:
             "${{ matrix.mode }}" \
             "${{ matrix.platform }}" \
             "/tmp/digests/${{ matrix.architecture }}"
+      - name: Install pinned Trivy
+        env:
+          TRIVY_VERSION: 0.77.0
+        run: |
+          arch=$(dpkg --print-architecture)
+          case "$arch" in amd64) asset=Linux-64bit ;; arm64) asset=Linux-ARM64 ;; *) exit 1 ;; esac
+          archive="trivy_${TRIVY_VERSION}_${asset}.tar.gz"
+          base="https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}"
+          curl -fsSL "$base/$archive" -o "$archive"
+          curl -fsSL "$base/trivy_${TRIVY_VERSION}_checksums.txt" -o checksums.txt
+          grep "  $archive$" checksums.txt | sha256sum --check --strict
+          tar -xzf "$archive" trivy
+          sudo install trivy /usr/local/bin/trivy
+      - name: Generate published architecture SBOM
+        env:
+          DOCKERHUB_USERNAME: ${{ vars.DOCKERHUB_USERNAME }}
+          ARCHITECTURE: ${{ matrix.architecture }}
+        run: |
+          digest=$(cat "/tmp/digests/$ARCHITECTURE")
+          scripts/security-sbom.sh "$DOCKERHUB_USERNAME/perl-essentials@$digest" local/security-reports remote
+      - name: Retain published architecture SBOM
+        uses: actions/upload-artifact@v7
+        with:
+          name: sbom-${{ matrix.key }}-${{ matrix.architecture }}
+          path: local/security-reports/
+          if-no-files-found: error
+          retention-days: 7
       - uses: actions/upload-artifact@v7
         with:
           name: digest-${{ matrix.key }}-${{ matrix.architecture }}

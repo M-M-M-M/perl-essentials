@@ -739,3 +739,6 @@ exporting the public snapshot. Documentation-only commits need no new capture.
 
 See [SECURITY.md](SECURITY.md#local-and-ci-vulnerability-checks) for the canonical
 local Trivy command, CI reports, accepted risks and coverage limitations.
+
+SBOM commands, artifact retention and coverage limits are documented in
+[SECURITY.md](SECURITY.md#cyclonedx-sbom).
