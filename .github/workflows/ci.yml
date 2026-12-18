@@ -34,7 +34,30 @@ jobs:
         env:
           PERL_VERSION: ${{ matrix.perl-version }}
           CI_PLATFORM: ${{ matrix.platform }}
+          CI_IMAGE: perl-essentials:security-candidate
         run: scripts/ci-build.sh
+      - name: Install pinned Trivy
+        env:
+          TRIVY_VERSION: 0.77.0
+        run: |
+          arch=$(dpkg --print-architecture)
+          case "$arch" in amd64) asset=Linux-64bit ;; arm64) asset=Linux-ARM64 ;; *) exit 1 ;; esac
+          archive="trivy_${TRIVY_VERSION}_${asset}.tar.gz"
+          base="https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}"
+          curl -fsSL "$base/$archive" -o "$archive"
+          curl -fsSL "$base/trivy_${TRIVY_VERSION}_checksums.txt" -o checksums.txt
+          grep "  $archive$" checksums.txt | sha256sum --check --strict
+          tar -xzf "$archive" trivy
+          sudo install trivy /usr/local/bin/trivy
+      - name: Scan validated image
+        run: scripts/security-scan.sh perl-essentials:security-candidate local/security-reports
+      - name: Retain raw security evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: security-${{ github.job }}-${{ matrix.perl-version }}-${{ strategy.job-index }}
+          path: local/security-reports/
+          retention-days: 7
 
   codex:
     timeout-minutes: 360
@@ -57,4 +80,27 @@ jobs:
         env:
           PERL_VERSION: ${{ matrix.perl-version }}
           CI_PLATFORM: ${{ matrix.platform }}
+          CI_IMAGE: perl-essentials:security-candidate
         run: scripts/ci-build.sh codex
+      - name: Install pinned Trivy
+        env:
+          TRIVY_VERSION: 0.77.0
+        run: |
+          arch=$(dpkg --print-architecture)
+          case "$arch" in amd64) asset=Linux-64bit ;; arm64) asset=Linux-ARM64 ;; *) exit 1 ;; esac
+          archive="trivy_${TRIVY_VERSION}_${asset}.tar.gz"
+          base="https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}"
+          curl -fsSL "$base/$archive" -o "$archive"
+          curl -fsSL "$base/trivy_${TRIVY_VERSION}_checksums.txt" -o checksums.txt
+          grep "  $archive$" checksums.txt | sha256sum --check --strict
+          tar -xzf "$archive" trivy
+          sudo install trivy /usr/local/bin/trivy
+      - name: Scan validated image
+        run: scripts/security-scan.sh perl-essentials:security-candidate local/security-reports
+      - name: Retain raw security evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: security-${{ github.job }}-${{ matrix.perl-version }}-${{ strategy.job-index }}
+          path: local/security-reports/
+          retention-days: 7

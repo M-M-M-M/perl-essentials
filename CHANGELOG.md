@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-18
+
+### Added
+
+- Local Trivy scans and informational vulnerability reports for validated GitHub CI images.
+
 ## [0.11.7] - 2026-12-12
 
 ### Documentation

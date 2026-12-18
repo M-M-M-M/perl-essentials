@@ -734,3 +734,8 @@ It builds and validates both Codex variants for the native architecture, uses
 unique temporary tags, captures their inventories, and cleans up those tags.
 No published project image is required. Review and commit both documents before
 exporting the public snapshot. Documentation-only commits need no new capture.
+
+## Vulnerability scans
+
+See [SECURITY.md](SECURITY.md#local-and-ci-vulnerability-checks) for the canonical
+local Trivy command, CI reports, accepted risks and coverage limitations.

@@ -1,5 +1,46 @@
 # Security
 
+## Maintainer decision of 2026-12-17
+
+The maintainer accepts the residual risk of findings without an available
+corrective package in the six locally audited Perl 5.44 and Codex stable/development
+images on AMD64 and ARM64. This includes the two gawk critical findings in Codex.
+These remain affected findings, with no scanner suppression. Review by
+2027-01-11, or earlier when a correction becomes available. This decision does
+not accept findings with available corrections or extend to unscanned images.
+
+## Local matrix validation of 2026-12-18
+
+All 20 final images passed build validation. Codex development AMD64 passed
+on retry after a transient Mojolicious 9.55 test failure; a targeted reinstall
+also passed. A network cause was not established. The Codex AMD64 sandbox test
+was skipped under ARM64 emulation by the existing environment-specific check.
+
+Trivy 0.77.0 scanned all 20 exact image IDs. No finding had a corrective version
+reported. Coverage was Debian packages only, not CPAN or the complete Codex/RTK
+supply chain. The maintainer's acceptance of findings without available fixes
+applies to this audited matrix, with review by 2027-01-11 or earlier on a fix.
+These are accepted risks, not findings proven non-applicable. Old archived or
+snapshot Debian repositories can limit corrective package availability.
+
+Local evidence: `local/security-rebuild-20261217/summary.txt`, `jobs.tsv`,
+`scan-summary.json`, and `scans/` (raw reports, image IDs and database versions).
+
+## Local and CI vulnerability checks
+
+Run `scripts/security-scan.sh IMAGE local/security-reports` with Docker and
+Trivy installed. The command scans a local final image, preserves raw JSON,
+image metadata and scanner/database versions, and rejects scanner errors or
+empty reports. Vulnerability findings are informational during rollout.
+GitHub CI scans its validated images without additional builds and retains
+evidence for seven days. Use standard runners in the public repository.
+
+Trivy coverage must be checked in each report; current local scans detected
+Debian packages only. Dependency-Check remains experimental: alternate manifests
+require temporary copies named `cpanfile`, conditional requirements are parsed
+incorrectly, and Cpanel::JSON::XS is incorrectly matched to the cPanel product.
+Manifest version zero is not an installed version.
+
 ## Trivy critical findings: decision of 2026-12-11
 
 This decision covers only the validated local Perl 5.44.0 final images on
