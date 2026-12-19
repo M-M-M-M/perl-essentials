@@ -383,8 +383,8 @@ on architecture digests for their CycloneDX inventory.
 
 The manual `scripts/publish.sh` interface is unchanged: index signing is enabled
 when `PUBLISH_COSIGN_IDENTITY` is set, as it is in the release workflow. The
-first complete signed release remains to be exercised on GitHub's native
-runners; no release was triggered to validate this implementation locally.
+first complete signed release was validated independently on 2026-12-19
+as recorded below.
 
 When scanning a remote platform index, pass the target explicitly, for example:
 
@@ -395,3 +395,22 @@ scripts/security-sbom.sh "$IMAGE" local/security-reports remote linux/arm64
 Release jobs pass their matrix platform to Trivy and preserve it in
 `sbom-platform.txt`. Trivy's default remote platform can be AMD64 even on an
 ARM64 runner; an ARM64-only index then fails before signature generation.
+
+### Independent verification of v0.15.1
+
+On 2026-12-19, all 30 signed references passed independent Cosign 3.1.7
+verification: 10 multi-architecture indexes and 20 architecture indexes.
+All 20 architecture CycloneDX attestations also verified successfully: 50
+checks passed, none failed. The required certificate identity was the exact
+`docker-publish.yml@refs/tags/v0.15.1` workflow in the public repository, with
+issuer `https://token.actions.githubusercontent.com`.
+
+The architecture signing subjects are intermediate Buildx OCI indexes containing
+an image manifest and its provenance manifest. They differ from the image-only
+child digests listed by `imagetools inspect` on the combined index. For SBOM
+verification, use the exact reference from the artifact's `sbom-image.txt`.
+The combined index signature authenticates its listed child digests; individual
+child manifests are not separately signed by this workflow.
+
+Local evidence: `local/cosign-release-verification-v0.15.1/summary.json`,
+`targets.json`, `checks.json` and individual verification JSON/log files.
