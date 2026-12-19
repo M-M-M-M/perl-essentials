@@ -385,3 +385,13 @@ The manual `scripts/publish.sh` interface is unchanged: index signing is enabled
 when `PUBLISH_COSIGN_IDENTITY` is set, as it is in the release workflow. The
 first complete signed release remains to be exercised on GitHub's native
 runners; no release was triggered to validate this implementation locally.
+
+When scanning a remote platform index, pass the target explicitly, for example:
+
+```sh
+scripts/security-sbom.sh "$IMAGE" local/security-reports remote linux/arm64
+```
+
+Release jobs pass their matrix platform to Trivy and preserve it in
+`sbom-platform.txt`. Trivy's default remote platform can be AMD64 even on an
+ARM64 runner; an ARM64-only index then fails before signature generation.

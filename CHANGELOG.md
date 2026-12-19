@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.15.1] - 2026-12-19
+
+### Fixed
+
+- Pass each release architecture explicitly to Trivy SBOM generation, avoiding
+  AMD64 selection when scanning ARM64-only platform indexes.
+
 ## [0.15.0] - 2026-12-19
 
 ### Added

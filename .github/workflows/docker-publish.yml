@@ -185,9 +185,10 @@ jobs:
         env:
           DOCKERHUB_USERNAME: ${{ vars.DOCKERHUB_USERNAME }}
           ARCHITECTURE: ${{ matrix.architecture }}
+          SBOM_PLATFORM: ${{ matrix.platform }}
         run: |
           digest=$(cat "/tmp/digests/$ARCHITECTURE")
-          scripts/security-sbom.sh "$DOCKERHUB_USERNAME/perl-essentials@$digest" local/security-reports remote
+          scripts/security-sbom.sh "$DOCKERHUB_USERNAME/perl-essentials@$digest" local/security-reports remote "$SBOM_PLATFORM"
       - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
         with:
           cosign-release: v3.1.7

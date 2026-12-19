@@ -16,4 +16,6 @@ is scalar @oidc, 2, 'OIDC limited to architecture and manifest jobs' ;
 like $release, qr/scripts\/security-sign\.sh/,                                                       'architecture signature and attestation required' ;
 like $release, qr/PUBLISH_COSIGN_IDENTITY: https:\/\/github\.com\/\$\{\{ github\.workflow_ref \}\}/, 'release tag identity passed to index signing' ;
 like $release, qr/needs: \[prepare, build\]/,                                                        'index promotion waits for signed architectures' ;
+like $release, qr/SBOM_PLATFORM: \$\{\{ matrix\.platform \}\}/,                                      'release passes architecture platform to SBOM generation' ;
+like $release, qr/local\/security-reports remote "\$SBOM_PLATFORM"/,                                 'remote scan selects platform explicitly' ;
 done_testing ;
