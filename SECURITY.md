@@ -351,6 +351,9 @@ verification does not establish absence of vulnerabilities or SBOM completeness.
 The first candidate run on v0.14.0 signed the image but its immediate registry
 lookup returned exit code 10 (no signatures found). Subsequent independent
 Cosign 3.1.7 verification succeeded with the exact tag identity and GitHub issuer.
-Verification now retries discovery exit code 10 at most six times, five seconds
-apart. Other failures remain immediate; all certificate and transparency checks
-remain enabled. SBOM attestation still requires a successful new candidate run.
+Verification retries at most six times, five seconds apart. This also covers
+temporary visibility of only an older signature, which returns an identity
+mismatch instead of exit code 10. Every attempt requires the exact new identity,
+issuer and transparency checks. Persistent failures still fail the job.
+The v0.14.1 signature was independently verified successfully after the run;
+SBOM attestation still requires a successful new candidate run.

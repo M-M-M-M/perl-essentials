@@ -14,7 +14,7 @@ printf '%s\n' "$*" >> "$SIGN_LOG"
 if [ "$1" = "${FAIL_COMMAND:-none}" ]; then exit "${FAIL_STATUS:-7}"; fi
 if [ "$1" = verify ] && [ "${TRANSIENT:-0}" = 1 ] && [ ! -f "$SIGN_LOG.ready" ]; then
     touch "$SIGN_LOG.ready"
-    exit 10
+    exit "${TRANSIENT_STATUS:-10}"
 fi
 printf '{}\n'
 SH
@@ -38,6 +38,12 @@ is system( 'sh', $script, $image, $dir, 'https://github.com/fixture/workflow@ref
   chmod 0755, "$dir/sleep" or die $! ;
   local $ENV{TRANSIENT} = 1 ;
   is system( 'sh', $script, $image, $dir, 'fixture' ) >> 8, 0, 'signature discovery retried after temporary absence' ;
+}
+{
+  local $ENV{TRANSIENT}        = 1 ;
+  local $ENV{TRANSIENT_STATUS} = 1 ;
+  local $ENV{SIGN_LOG}         = "$dir/identity-log" ;
+  is system( 'sh', $script, $image, $dir, 'fixture' ) >> 8, 0, 'old visible identity retried until new signature appears' ;
 }
 local $ENV{FAIL_COMMAND} = 'verify' ;
 is system( 'sh', $script, $image, $dir, 'fixture' ) >> 8, 7, 'verification failure propagated' ;

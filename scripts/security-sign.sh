@@ -31,10 +31,10 @@ verify_visible()
         else
             status=$?
         fi
-        if [ "$status" -ne 10 ] || [ "$attempt" -ge 6 ]; then
+        if [ "$attempt" -ge 6 ]; then
             return "$status"
         fi
-        printf 'Signature not yet visible, retrying discovery (%s/6)\n' "$attempt" >&2
+        printf 'Verification not yet successful, retrying (%s/6)\n' "$attempt" >&2
         attempt=$((attempt + 1))
         sleep 5
     done

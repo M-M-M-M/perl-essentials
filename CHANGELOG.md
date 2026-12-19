@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.14.2] - 2026-12-19
+
+### Fixed
+
+- Retry verification when registry propagation exposes only an older Cosign
+  identity, retaining exact identity checks and bounded failure.
+
 ## [0.14.1] - 2026-12-19
 
 ### Fixed
