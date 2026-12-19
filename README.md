@@ -107,8 +107,8 @@ The optional development target is validated separately:
 
 | Target      | Perl base | Codex CLI                                                      | RTK                                                          | Publication                              |
 | ----------- | --------- | -------------------------------------------------------------- | ------------------------------------------------------------ | ---------------------------------------- |
-| `codex`     | 5.44.0    | Latest at no-cache build; 0.179.0 observed 2026-12-18 20:13:34 | Latest at no-cache build; 1.4.0 observed 2026-12-18 20:13:34 | `codex`, release, and timestamp tags     |
-| `codex-dev` | 5.45.5    | Latest at no-cache build; 0.179.0 observed 2026-12-18 20:13:34 | Latest at no-cache build; 1.4.0 observed 2026-12-18 20:13:34 | `codex-dev`, release, and timestamp tags |
+| `codex`     | 5.44.0    | Latest at no-cache build; 0.179.0 observed 2026-12-19 10:23:52 | Latest at no-cache build; 1.4.0 observed 2026-12-19 10:23:52 | `codex`, release, and timestamp tags     |
+| `codex-dev` | 5.45.5    | Latest at no-cache build; 0.179.0 observed 2026-12-19 10:23:52 | Latest at no-cache build; 1.4.0 observed 2026-12-19 10:23:52 | `codex-dev`, release, and timestamp tags |
 
 <!-- CODEX_TARGET_END -->
 
@@ -386,7 +386,7 @@ query, GitHub installs the TLS modules required by Ubuntu's system Perl.
 
 <!-- MODULE_VERSIONS_START -->
 
-Versions captured on 2026-12-18 20:13:34 (UTC).
+Versions captured on 2026-12-19 10:23:52 (UTC).
 
 This inventory was captured from the default image at the
 timestamp above. Module versions may differ between publication runs. For an
