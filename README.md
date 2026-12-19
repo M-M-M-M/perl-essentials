@@ -521,4 +521,7 @@ GitHub CI and release jobs also retain [CycloneDX SBOMs](SECURITY.md#cyclonedx-s
 for each image variant and architecture.
 
 A manual [Cosign candidate qualification](SECURITY.md#cosign-candidate-qualification)
-workflow is available before enabling release-wide signing.
+workflow is available for independent signing checks.
+
+Release signing and verification are described in
+[SECURITY.md](SECURITY.md#signed-release-publication).

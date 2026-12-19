@@ -21,6 +21,9 @@ jobs:
         run: echo "value=$(date -u +%Y-%m-%d_%H%M%S)" >> "$GITHUB_OUTPUT"
 
   build:
+    permissions:
+      contents: read
+      id-token: write
     needs: prepare
     environment: dockerhub-production
     runs-on: ${{ matrix.runner }}
@@ -185,6 +188,15 @@ jobs:
         run: |
           digest=$(cat "/tmp/digests/$ARCHITECTURE")
           scripts/security-sbom.sh "$DOCKERHUB_USERNAME/perl-essentials@$digest" local/security-reports remote
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with:
+          cosign-release: v3.1.7
+      - name: Sign and verify architecture and SBOM
+        env:
+          WORKFLOW_REF: ${{ github.workflow_ref }}
+        run: |
+          image=$(cat local/security-reports/sbom-image.txt)
+          scripts/security-sign.sh "$image" local/security-reports "https://github.com/$WORKFLOW_REF"
       - name: Retain published architecture SBOM
         uses: actions/upload-artifact@v7
         with:
@@ -200,6 +212,9 @@ jobs:
           retention-days: 1
 
   manifest:
+    permissions:
+      contents: read
+      id-token: write
     needs: [prepare, build]
     environment: dockerhub-production
     runs-on: ubuntu-26.04
@@ -253,18 +268,29 @@ jobs:
         with:
           name: digest-${{ matrix.key }}-arm64
           path: /tmp/digests
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with:
+          cosign-release: v3.1.7
       - name: Publish multi-architecture manifest
         env:
           DOCKERHUB_USERNAME: ${{ vars.DOCKERHUB_USERNAME }}
           PERL_VERSION: ${{ matrix.perl-version }}
           PUBLISH_TIMESTAMP: ${{ needs.prepare.outputs.timestamp }}
           RELEASE_TAG: ${{ github.event.release.tag_name }}
+          PUBLISH_COSIGN_IDENTITY: https://github.com/${{ github.workflow_ref }}
         run: |
           scripts/publish.sh manifest \
             "${{ matrix.mode }}" \
             /tmp/digests/amd64 \
             /tmp/digests/arm64
           scripts/publish.sh verify-latest "${{ matrix.mode }}"
+      - name: Retain index signature verification
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: signature-index-${{ matrix.key }}
+          path: local/manifest-security/
+          retention-days: 7
 
   description:
     needs: [prepare, manifest]

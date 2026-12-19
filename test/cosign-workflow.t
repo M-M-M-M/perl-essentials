@@ -8,4 +8,12 @@ like $workflow,   qr/github\.ref_type == 'tag'/,                      'candidate
 unlike $workflow, qr/github\.ref == 'refs\/heads\/main'/,             'main is not required by protected deployment' ;
 like $workflow,   qr/environment: dockerhub-production/,              'production environment protection retained' ;
 like $workflow,   qr/WORKFLOW_REF: \$\{\{ github\.workflow_ref \}\}/, 'verification identity uses actual dispatched tag' ;
+open my $release_file, '<', '.github/workflows/docker-publish.yml' or die $! ;
+my $release = do { local $/ ; <$release_file>  } ;
+close $release_file or die $! ;
+my @oidc = $release =~ /id-token: write/g ;
+is scalar @oidc, 2, 'OIDC limited to architecture and manifest jobs' ;
+like $release, qr/scripts\/security-sign\.sh/,                                                       'architecture signature and attestation required' ;
+like $release, qr/PUBLISH_COSIGN_IDENTITY: https:\/\/github\.com\/\$\{\{ github\.workflow_ref \}\}/, 'release tag identity passed to index signing' ;
+like $release, qr/needs: \[prepare, build\]/,                                                        'index promotion waits for signed architectures' ;
 done_testing ;

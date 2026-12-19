@@ -745,3 +745,6 @@ SBOM commands, artifact retention and coverage limits are documented in
 
 For the manual keyless-signing trial, follow
 [Cosign candidate qualification](SECURITY.md#cosign-candidate-qualification).
+
+Release signing and verification are described in
+[SECURITY.md](SECURITY.md#signed-release-publication).

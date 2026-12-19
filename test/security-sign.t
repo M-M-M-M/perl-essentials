@@ -58,4 +58,14 @@ open my $log, '<', "$dir/log" or die $! ;
 my $calls = do { local $/ ; <$log>  } ; close $log or die $! ;
 like $calls, qr/--certificate-identity https:\/\/github.com\/fixture\/workflow/,          'exact workflow identity required' ;
 like $calls, qr/--certificate-oidc-issuer https:\/\/token.actions.githubusercontent.com/, 'GitHub issuer required' ;
+{
+  local $ENV{FAIL_COMMAND} = 'none' ;
+  local $ENV{SIGN_LOG}     = "$dir/index-log" ;
+  is system( 'sh', $script, $image, "$dir/index", 'fixture', '--image-only' ) >> 8, 0, 'index signature does not require an architecture SBOM' ;
+  if ( open my $index_log, '<', "$dir/index-log" ) {
+    my $index_calls = do { local $/ ; <$index_log>  } ;
+    close $index_log or die $! ;
+    unlike $index_calls, qr/^attest /m, 'index does not attest a single-architecture SBOM' ;
+  }
+}
 done_testing ;

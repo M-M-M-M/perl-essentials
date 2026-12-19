@@ -131,9 +131,26 @@ publish_manifest()
             --tag "${repository}:${RELEASE_TAG}-${flavor}"
     fi
 
-    docker buildx imagetools create "$@" \
-        "${repository}@${first_digest}" \
-        "${repository}@${second_digest}"
+    if [ -n "${PUBLISH_COSIGN_IDENTITY:-}" ]; then
+        candidate="${repository}:cosign-${RELEASE_TAG}-${mode}-${PERL_VERSION}-${PUBLISH_TIMESTAMP}"
+        docker buildx imagetools create --tag "$candidate" \
+            "${repository}@${first_digest}" "${repository}@${second_digest}"
+        signed_digest=$(image_digest "$candidate")
+        printf '%s\n' "$signed_digest" | grep -Eq '^sha256:[0-9a-f]{64}$' || exit 1
+        scripts/security-sign.sh "${repository}@$signed_digest" \
+            "local/manifest-security/${mode}-${PERL_VERSION}" \
+            "$PUBLISH_COSIGN_IDENTITY" --image-only
+        docker buildx imagetools create "$@" "${repository}@$signed_digest"
+        promoted_digest=$(image_digest "$primary_tag")
+        test "$promoted_digest" = "$signed_digest" || {
+            printf 'Promoted manifest differs from signed digest\n' >&2
+            exit 1
+        }
+    else
+        docker buildx imagetools create "$@" \
+            "${repository}@${first_digest}" \
+            "${repository}@${second_digest}"
+    fi
     docker buildx imagetools inspect "${primary_tag}"
 }
 

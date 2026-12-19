@@ -291,8 +291,8 @@ from each pushed architecture digest before manifest promotion, and retains
 it as `sbom-VARIANT-ARCHITECTURE` for seven days. Download release evidence
 before expiry for long-term retention. The companion image reference binds
 the inventory to the published digest; it is not a signed attestation or an
-OCI attachment. Cosign release signing remains deferred pending the candidate
-qualification below.
+OCI attachment by itself. Release jobs now additionally sign images and attest
+architecture SBOMs with Cosign as described below.
 
 CycloneDX generation is inventory-only, separate from vulnerability scanning.
 Coverage depends on Trivy package detection. The license audit and installed
@@ -308,8 +308,8 @@ separate components. Evidence is retained in `local/sbom-validation/`.
 ## Cosign candidate qualification
 
 The manual `Qualify Cosign candidate` GitHub workflow tests keyless signing
-before release-wide activation. It accepts an existing digest, restricted to
-this project's Docker Hub repository. It does not rebuild images, move tags,
+independently of the release workflow. It accepts an existing digest, restricted
+to this project's Docker Hub repository. It does not rebuild images, move tags,
 or create releases, but does write signatures and SBOM attestations to Docker
 Hub and records signing identity in Sigstore's public transparency service.
 
@@ -342,11 +342,11 @@ cosign verify-attestation --type cyclonedx --certificate-identity "$identity" \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com "$IMAGE"
 ```
 
-Do not infer that existing releases are signed. Release-wide architecture and
-multi-architecture index signing is pending a successful real Docker Hub/OIDC
-qualification. Local tests use a fake Cosign to check orchestration and failure
-handling; they do not prove signature or registry interoperability. Signature
-verification does not establish absence of vulnerabilities or SBOM completeness.
+Do not infer that existing releases are signed. The v0.14.2 candidate signature
+and CycloneDX attestation were independently verified successfully against
+Docker Hub. Local orchestration tests also use a fake Cosign to exercise failure
+handling. Signature verification does not establish absence of vulnerabilities
+or SBOM completeness.
 
 The first candidate run on v0.14.0 signed the image but its immediate registry
 lookup returned exit code 10 (no signatures found). Subsequent independent
@@ -356,4 +356,32 @@ temporary visibility of only an older signature, which returns an identity
 mismatch instead of exit code 10. Every attempt requires the exact new identity,
 issuer and transparency checks. Persistent failures still fail the job.
 The v0.14.1 signature was independently verified successfully after the run;
-SBOM attestation still requires a successful new candidate run.
+The v0.14.2 candidate completed signing and SBOM attestation successfully.
+
+## Signed release publication
+
+Release jobs sign each pushed architecture digest and attest its CycloneDX SBOM
+using GitHub OIDC. Both signature and attestation must verify before the build
+job succeeds. Only the build and manifest jobs have `id-token: write`.
+
+Each manifest job first publishes a distinct
+`cosign-RELEASE-MODE-PERL-TIMESTAMP` candidate tag, resolves its index digest,
+signs it and verifies it before promoting the same index to the usual tags.
+Promotion checks that the primary alias resolves to the signed digest. An
+unsuccessful index verification leaves only the candidate tag; it does not
+update the usual aliases. A failure during alias promotion can leave partial
+registry updates and requires operator inspection. Candidate tags are retained
+for traceability; no automated registry deletion is performed.
+
+Architecture SBOM artifacts include verification output. Index verification
+artifacts are named `signature-index-VARIANT`; retention is seven days. The
+SBOM attestations belong to architecture digests, not the combined index.
+For release verification, use the commands above with certificate identity
+`https://github.com/M-M-M-M/perl-essentials/.github/workflows/docker-publish.yml@refs/tags/TAG`.
+Use `cosign verify` on index or architecture digests; use `verify-attestation`
+on architecture digests for their CycloneDX inventory.
+
+The manual `scripts/publish.sh` interface is unchanged: index signing is enabled
+when `PUBLISH_COSIGN_IDENTITY` is set, as it is in the release workflow. The
+first complete signed release remains to be exercised on GitHub's native
+runners; no release was triggered to validate this implementation locally.
