@@ -313,8 +313,13 @@ this project's Docker Hub repository. It does not rebuild images, move tags,
 or create releases, but does write signatures and SBOM attestations to Docker
 Hub and records signing identity in Sigstore's public transparency service.
 
-Run it from `main` in the public repository, using an existing candidate digest
-(`sha256:` and 64 hexadecimal digits). The protected `dockerhub-production`
+Run it from a `v` version tag allowed by `dockerhub-production` in the public
+repository, using an existing candidate digest
+(`sha256:` and 64 hexadecimal digits). The tag must contain this workflow and
+its current scripts: earlier tags cannot acquire the change retroactively.
+Select that tag in the manual Run workflow form, not `main`. Re-running the
+old rejected run keeps its original reference; start a new run instead.
+The protected `dockerhub-production`
 environment supplies the existing registry credentials. GitHub OIDC permission
 is limited to the signing job; no permanent signing key is stored. Cosign
 3.1.7 is installed using the SHA-pinned official installer.
@@ -325,11 +330,12 @@ then attests and verifies the SBOM. Verification errors fail the job. Evidence
 is retained for seven days as `cosign-candidate`. A partial failure may leave a
 signature without an attestation; a green workflow result is required.
 
-For independent verification, set IMAGE to the exact repository@sha256 digest:
+For independent verification, set IMAGE to the exact repository@sha256 digest
+and TAG to the version tag used for the successful workflow run:
 
 ```sh
 identity='https://github.com/M-M-M-M/perl-essentials/.github/workflows/'
-identity="${identity}cosign-candidate.yml@refs/heads/main"
+identity="${identity}cosign-candidate.yml@refs/tags/$TAG"
 cosign verify --certificate-identity "$identity" \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com "$IMAGE"
 cosign verify-attestation --type cyclonedx --certificate-identity "$identity" \

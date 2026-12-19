@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- Run Cosign candidate qualification from permitted version tags instead of
+  requiring `main`, preserving production environment deployment rules.
+
 ### Added
 
 - Manual Cosign candidate qualification with GitHub OIDC, digest-bound

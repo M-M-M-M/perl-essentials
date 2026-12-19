@@ -1,0 +1,11 @@
+use strict ;
+use warnings ;
+use Test::More ;
+open my $fh, '<', '.github/workflows/cosign-candidate.yml' or die $! ;
+my $workflow = do { local $/ ; <$fh>  } ;
+close $fh or die $! ;
+like $workflow,   qr/github\.ref_type == 'tag'/,                      'candidate runs from a version tag' ;
+unlike $workflow, qr/github\.ref == 'refs\/heads\/main'/,             'main is not required by protected deployment' ;
+like $workflow,   qr/environment: dockerhub-production/,              'production environment protection retained' ;
+like $workflow,   qr/WORKFLOW_REF: \$\{\{ github\.workflow_ref \}\}/, 'verification identity uses actual dispatched tag' ;
+done_testing ;
