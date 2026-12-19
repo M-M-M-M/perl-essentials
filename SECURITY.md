@@ -414,3 +414,45 @@ child manifests are not separately signed by this workflow.
 
 Local evidence: `local/cosign-release-verification-v0.15.1/summary.json`,
 `targets.json`, `checks.json` and individual verification JSON/log files.
+
+## Weekly vulnerability and risk review
+
+`Weekly vulnerability review` runs each Monday at 07:41 UTC and can also be
+started manually. It scans the currently published tags for the eight Perl
+versions and both Codex variants, on AMD64 and ARM64, resolving each tag to
+an immutable image-manifest digest before scanning. It does not rebuild,
+publish, sign or change images. Keep its tag matrix aligned with
+`perl-versions.conf` when the supported versions change.
+
+The canonical decision register is [risk-register.json](security/risk-register.json).
+Its generated [readable view](security/risk-register.md) lists the owner, review
+date and exact approved image scope. The existing maintainer decision accepts
+findings without reported corrections for these digests until review. It does
+not declare them non-applicable and never hides the raw findings. After a new
+release, new image digests require explicit review and a register update;
+acceptances are not extended automatically.
+
+A decision due within seven days, an expired decision, a newly observed digest
+or a finding with a reported corrective version makes the weekly review job
+fail for maintainer attention. A reported version is a reason to check actual
+Debian repository availability, not proof that the package is installable.
+The workflow summary and `review.json` explain the required review; technical
+scanner errors also fail, without reporting a successful security review.
+These checks do not block the separate release workflow or renew any decision.
+GitHub notifications depend on the maintainer's workflow notification settings.
+
+Update the JSON first, then regenerate and format the Markdown:
+
+```sh
+perl scripts/security-risk.pl --render > security/risk-register.md
+prettier --write security/risk-register.json
+prettier --write --prose-wrap always security/risk-register.md
+```
+
+The JSON/Markdown register contains policy metadata and digests, not full scan
+reports. Raw reports and diagnostics remain seven-day workflow artifacts only;
+no additional long-term archive or report commits are required. Re-running
+produces a new observation with the current database, not a reconstruction of
+an expired historical report. SBOM attestations and signatures remain in Docker
+Hub independently of Actions artifact expiry. CPAN Dependency-Check automation
+is deferred until relevant upstream analyzer improvements justify re-evaluation.

@@ -1,0 +1,64 @@
+name: Weekly vulnerability review
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "41 7 * * 1"
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        tag:
+          [
+            "5.26.3",
+            "5.32.1",
+            "5.36.3",
+            "5.38.5",
+            "5.40.5",
+            "5.42.3",
+            "5.44.0",
+            "5.45.5",
+            codex,
+            codex-dev,
+          ]
+        platform: [linux/amd64, linux/arm64]
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install pinned Trivy
+        env:
+          TRIVY_VERSION: 0.77.0
+        run: |
+          arch=$(dpkg --print-architecture)
+          case "$arch" in amd64) asset=Linux-64bit ;; arm64) asset=Linux-ARM64 ;; *) exit 1 ;; esac
+          archive="trivy_${TRIVY_VERSION}_${asset}.tar.gz"
+          base="https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}"
+          curl -fsSL "$base/$archive" -o "$archive"
+          curl -fsSL "$base/trivy_${TRIVY_VERSION}_checksums.txt" -o checksums.txt
+          grep "  $archive$" checksums.txt | sha256sum --check --strict
+          tar -xzf "$archive" trivy
+          sudo install trivy /usr/local/bin/trivy
+      - name: Rescan published digest and review decisions
+        env:
+          IMAGE_TAG: ${{ matrix.tag }}
+          IMAGE_PLATFORM: ${{ matrix.platform }}
+        run: scripts/security-rescan.sh "$IMAGE_TAG" "$IMAGE_PLATFORM" local/weekly-security
+      - name: Show review result
+        if: always()
+        run: |
+          if [ -f local/weekly-security/review.json ]; then
+            {
+              printf '```json\n'
+              cat local/weekly-security/review.json
+              printf '\n```\n'
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: weekly-${{ matrix.tag }}-${{ strategy.job-index }}
+          path: local/weekly-security/
+          retention-days: 7

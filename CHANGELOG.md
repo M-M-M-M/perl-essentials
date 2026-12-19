@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- Weekly rescans of published image digests, with a transparent JSON/Markdown
+  risk register and review signals for fixes, deadlines and unapproved digests.
+
 ## [0.15.1] - 2026-12-19
 
 ### Fixed

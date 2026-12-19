@@ -525,3 +525,6 @@ workflow is available for independent signing checks.
 
 Release signing and verification are described in
 [SECURITY.md](SECURITY.md#signed-release-publication).
+
+Published images receive a weekly vulnerability and risk review.
+See [SECURITY.md](SECURITY.md#weekly-vulnerability-and-risk-review).

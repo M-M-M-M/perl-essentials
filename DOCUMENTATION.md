@@ -748,3 +748,6 @@ For the manual keyless-signing trial, follow
 
 Release signing and verification are described in
 [SECURITY.md](SECURITY.md#signed-release-publication).
+
+The [weekly review procedure](SECURITY.md#weekly-vulnerability-and-risk-review)
+includes the JSON decision register and its generated Markdown view.
