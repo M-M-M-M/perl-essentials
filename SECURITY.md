@@ -291,7 +291,8 @@ from each pushed architecture digest before manifest promotion, and retains
 it as `sbom-VARIANT-ARCHITECTURE` for seven days. Download release evidence
 before expiry for long-term retention. The companion image reference binds
 the inventory to the published digest; it is not a signed attestation or an
-OCI attachment. Cosign remains deferred.
+OCI attachment. Cosign release signing remains deferred pending the candidate
+qualification below.
 
 CycloneDX generation is inventory-only, separate from vulnerability scanning.
 Coverage depends on Trivy package detection. The license audit and installed
@@ -303,3 +304,40 @@ Local validation on 2026-12-18 generated SBOMs from the validated ARM64 Perl
 5.44 and Codex stable/development images. Trivy 0.77.0 detected Debian
 components only: CPAN distributions and Codex/RTK were not inventoried as
 separate components. Evidence is retained in `local/sbom-validation/`.
+
+## Cosign candidate qualification
+
+The manual `Qualify Cosign candidate` GitHub workflow tests keyless signing
+before release-wide activation. It accepts an existing digest, restricted to
+this project's Docker Hub repository. It does not rebuild images, move tags,
+or create releases, but does write signatures and SBOM attestations to Docker
+Hub and records signing identity in Sigstore's public transparency service.
+
+Run it from `main` in the public repository, using an existing candidate digest
+(`sha256:` and 64 hexadecimal digits). The protected `dockerhub-production`
+environment supplies the existing registry credentials. GitHub OIDC permission
+is limited to the signing job; no permanent signing key is stored. Cosign
+3.1.7 is installed using the SHA-pinned official installer.
+
+The job generates a fresh CycloneDX SBOM for that exact digest, signs the image,
+verifies the signature against the exact workflow identity and GitHub issuer,
+then attests and verifies the SBOM. Verification errors fail the job. Evidence
+is retained for seven days as `cosign-candidate`. A partial failure may leave a
+signature without an attestation; a green workflow result is required.
+
+For independent verification, set IMAGE to the exact repository@sha256 digest:
+
+```sh
+identity='https://github.com/M-M-M-M/perl-essentials/.github/workflows/'
+identity="${identity}cosign-candidate.yml@refs/heads/main"
+cosign verify --certificate-identity "$identity" \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com "$IMAGE"
+cosign verify-attestation --type cyclonedx --certificate-identity "$identity" \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com "$IMAGE"
+```
+
+Do not infer that existing releases are signed. Release-wide architecture and
+multi-architecture index signing is pending a successful real Docker Hub/OIDC
+qualification. Local tests use a fake Cosign to check orchestration and failure
+handling; they do not prove signature or registry interoperability. Signature
+verification does not establish absence of vulnerabilities or SBOM completeness.

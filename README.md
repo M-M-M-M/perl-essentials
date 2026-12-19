@@ -519,3 +519,6 @@ Local vulnerability scans and CI coverage are described in [SECURITY.md](SECURIT
 
 GitHub CI and release jobs also retain [CycloneDX SBOMs](SECURITY.md#cyclonedx-sbom)
 for each image variant and architecture.
+
+A manual [Cosign candidate qualification](SECURITY.md#cosign-candidate-qualification)
+workflow is available before enabling release-wide signing.

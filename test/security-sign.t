@@ -1,0 +1,39 @@
+use strict ;
+use warnings ;
+use Test::More ;
+ok -x 'scripts/security-sign.sh', 'signing entrypoint exists' ;
+is system('sh scripts/security-sign.sh >/dev/null 2>&1') >> 8, 2, 'missing digest rejected' ;
+use File::Temp qw(tempdir) ;
+use Cwd        qw(abs_path) ;
+my $dir    = tempdir( CLEANUP => 1 ) ;
+my $script = abs_path('scripts/security-sign.sh') ;
+open my $fake, '>', "$dir/cosign" or die $! ;
+print {$fake} <<'SH';
+#!/bin/sh
+printf '%s\n' "$*" >> "$SIGN_LOG"
+if [ "$1" = "${FAIL_COMMAND:-none}" ]; then exit 7; fi
+printf '{}\n'
+SH
+close $fake or die $! ;
+chmod 0755, "$dir/cosign" or die $! ;
+local $ENV{PATH}                           = "$dir:$ENV{PATH}" ;
+local $ENV{SIGN_LOG}                       = "$dir/log" ;
+local $ENV{ACTIONS_ID_TOKEN_REQUEST_URL}   = 'https://fixture.invalid' ;
+local $ENV{ACTIONS_ID_TOKEN_REQUEST_TOKEN} = 'fixture' ;
+my $image = 'registry/image@sha256:' . ( 'a' x 64 ) ;
+
+for my $file ( [ 'sbom-image.txt', "$image\n" ], [ 'sbom.json', '{"bomFormat":"CycloneDX","components":[{"name":"fixture"}]}' ] ) {
+  open my $fh, '>', "$dir/$file->[0]" or die $! ;
+  print {$fh} $file->[1] ; close $fh or die $! ;
+}
+is system( 'sh', $script, $image, $dir, 'https://github.com/fixture/workflow@refs/heads/main' ) >> 8, 0, 'sign and attest verified' ;
+local $ENV{FAIL_COMMAND} = 'verify' ;
+is system( 'sh', $script, $image,                  $dir, 'fixture' ) >> 8, 7, 'verification failure propagated' ;
+is system( 'sh', $script, 'registry/image:latest', $dir, 'fixture' ) >> 8, 2, 'mutable tag rejected' ;
+my $other = 'registry/image@sha256:' . ( 'b' x 64 ) ;
+ok system( 'sh', $script, $other, $dir, 'fixture' ) != 0, 'mismatched SBOM rejected before signing' ;
+open my $log, '<', "$dir/log" or die $! ;
+my $calls = do { local $/ ; <$log>  } ; close $log or die $! ;
+like $calls, qr/--certificate-identity https:\/\/github.com\/fixture\/workflow/,          'exact workflow identity required' ;
+like $calls, qr/--certificate-oidc-issuer https:\/\/token.actions.githubusercontent.com/, 'GitHub issuer required' ;
+done_testing ;

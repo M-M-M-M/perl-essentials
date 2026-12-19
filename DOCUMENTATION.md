@@ -742,3 +742,6 @@ local Trivy command, CI reports, accepted risks and coverage limitations.
 
 SBOM commands, artifact retention and coverage limits are documented in
 [SECURITY.md](SECURITY.md#cyclonedx-sbom).
+
+For the manual keyless-signing trial, follow
+[Cosign candidate qualification](SECURITY.md#cosign-candidate-qualification).

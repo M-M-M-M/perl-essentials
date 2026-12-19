@@ -1,0 +1,60 @@
+name: Qualify Cosign candidate
+on:
+  workflow_dispatch:
+    inputs:
+      digest:
+        description: Existing Docker Hub image digest (sha256 followed by 64 hex digits)
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: cosign-candidate
+  cancel-in-progress: false
+jobs:
+  qualify:
+    if: github.repository == 'M-M-M-M/perl-essentials' && github.ref == 'refs/heads/main'
+    environment: dockerhub-production
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: docker/login-action@v4
+        with:
+          username: ${{ vars.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with:
+          cosign-release: v3.1.7
+      - name: Install pinned Trivy
+        env:
+          TRIVY_VERSION: 0.77.0
+        run: |
+          arch=$(dpkg --print-architecture)
+          case "$arch" in amd64) asset=Linux-64bit ;; arm64) asset=Linux-ARM64 ;; *) exit 1 ;; esac
+          archive="trivy_${TRIVY_VERSION}_${asset}.tar.gz"
+          base="https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}"
+          curl -fsSL "$base/$archive" -o "$archive"
+          curl -fsSL "$base/trivy_${TRIVY_VERSION}_checksums.txt" -o checksums.txt
+          grep "  $archive$" checksums.txt | sha256sum --check --strict
+          tar -xzf "$archive" trivy
+          sudo install trivy /usr/local/bin/trivy
+      - name: Generate, sign and verify candidate SBOM
+        env:
+          DIGEST: ${{ inputs.digest }}
+          DOCKERHUB_USERNAME: ${{ vars.DOCKERHUB_USERNAME }}
+          WORKFLOW_REF: ${{ github.workflow_ref }}
+        run: |
+          printf '%s\n' "$DIGEST" | grep -E '^sha256:[0-9a-f]{64}$' > /dev/null
+          image="$DOCKERHUB_USERNAME/perl-essentials@$DIGEST"
+          scripts/security-sbom.sh "$image" local/cosign-candidate remote
+          scripts/security-sign.sh "$image" local/cosign-candidate "https://github.com/$WORKFLOW_REF"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: cosign-candidate
+          path: local/cosign-candidate/
+          retention-days: 7

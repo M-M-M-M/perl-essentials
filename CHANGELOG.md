@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- Manual Cosign candidate qualification with GitHub OIDC, digest-bound
+  CycloneDX attestations and strict workflow identity verification.
+
 ## [0.13.0] - 2026-12-18
 
 ### Added
