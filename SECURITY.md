@@ -347,3 +347,10 @@ multi-architecture index signing is pending a successful real Docker Hub/OIDC
 qualification. Local tests use a fake Cosign to check orchestration and failure
 handling; they do not prove signature or registry interoperability. Signature
 verification does not establish absence of vulnerabilities or SBOM completeness.
+
+The first candidate run on v0.14.0 signed the image but its immediate registry
+lookup returned exit code 10 (no signatures found). Subsequent independent
+Cosign 3.1.7 verification succeeded with the exact tag identity and GitHub issuer.
+Verification now retries discovery exit code 10 at most six times, five seconds
+apart. Other failures remain immediate; all certificate and transparency checks
+remain enabled. SBOM attestation still requires a successful new candidate run.

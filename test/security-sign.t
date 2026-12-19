@@ -11,7 +11,11 @@ open my $fake, '>', "$dir/cosign" or die $! ;
 print {$fake} <<'SH';
 #!/bin/sh
 printf '%s\n' "$*" >> "$SIGN_LOG"
-if [ "$1" = "${FAIL_COMMAND:-none}" ]; then exit 7; fi
+if [ "$1" = "${FAIL_COMMAND:-none}" ]; then exit "${FAIL_STATUS:-7}"; fi
+if [ "$1" = verify ] && [ "${TRANSIENT:-0}" = 1 ] && [ ! -f "$SIGN_LOG.ready" ]; then
+    touch "$SIGN_LOG.ready"
+    exit 10
+fi
 printf '{}\n'
 SH
 close $fake or die $! ;
@@ -27,8 +31,20 @@ for my $file ( [ 'sbom-image.txt', "$image\n" ], [ 'sbom.json', '{"bomFormat":"C
   print {$fh} $file->[1] ; close $fh or die $! ;
 }
 is system( 'sh', $script, $image, $dir, 'https://github.com/fixture/workflow@refs/heads/main' ) >> 8, 0, 'sign and attest verified' ;
+{
+  open my $sleep, '>', "$dir/sleep" or die $! ;
+  print {$sleep} "#!/bin/sh\nexit 0\n" ;
+  close $sleep or die $! ;
+  chmod 0755, "$dir/sleep" or die $! ;
+  local $ENV{TRANSIENT} = 1 ;
+  is system( 'sh', $script, $image, $dir, 'fixture' ) >> 8, 0, 'signature discovery retried after temporary absence' ;
+}
 local $ENV{FAIL_COMMAND} = 'verify' ;
-is system( 'sh', $script, $image,                  $dir, 'fixture' ) >> 8, 7, 'verification failure propagated' ;
+is system( 'sh', $script, $image, $dir, 'fixture' ) >> 8, 7, 'verification failure propagated' ;
+{
+  local $ENV{FAIL_STATUS} = 10 ;
+  is system( 'sh', $script, $image, $dir, 'fixture' ) >> 8, 10, 'persistent absence fails after bounded retries' ;
+}
 is system( 'sh', $script, 'registry/image:latest', $dir, 'fixture' ) >> 8, 2, 'mutable tag rejected' ;
 my $other = 'registry/image@sha256:' . ( 'b' x 64 ) ;
 ok system( 'sh', $script, $other, $dir, 'fixture' ) != 0, 'mismatched SBOM rejected before signing' ;
